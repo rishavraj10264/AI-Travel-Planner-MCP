@@ -1,35 +1,45 @@
 # ✈️ Trip Studio — MCP AI Travel Planner
 
-A polished Streamlit travel dashboard that turns a **From / To** route, dates,
-budget, and travel style into a complete, portable trip briefing.
+Trip Studio is a Streamlit travel planner with three tabs:
 
-The page is designed to answer the practical questions in one place: **where to
-stay, what to do each day, how to get around, where to eat, what will it cost,
-what to book, what to pack, and what to check before departure.**
+1. **Trip details** — trip inputs, generated plans, live results, and downloads.
+2. **Live places & routes** — Google Places, hotel matches, routes, and provider quotes.
+3. **Weather** — current conditions and trip-day forecasts from Open-Meteo.
 
 ## What is included
 
-- **Clean three-section page:** Trip details, Live places & routes, and Weather.
-- **Short trip form:** From, To / destination, dates, days, travelers, and INR
-  budget; optional preferences are collapsed.
-- **Compact itinerary:** essential schedule items and a collapsible budget
-  breakdown, without the old sample dashboard or redundant sections.
-- **Live Google places and routes:** selectable real place names, hotel matches,
-  photos, route legs, directions, and clearly sourced provider quotes.
-- **Live trip result:** the selected places to visit, exact hotel name/address,
-  quoted nightly hotel price, and exact travel cost for each quoted leg.
-- **Current weather and trip forecast** from Open-Meteo.
-- **Portable exports:** Markdown, ICS calendar, and JSON trip data.
-- **Two planner modes:** offline Demo and optional Full MCP + Ollama in the sidebar.
+- **From / To trip form:** origin, destination, dates, days, travelers, INR budget,
+  pace, travel style, stay preference, and interests.
+- **Offline Demo mode:** a clearly labeled sample itinerary with estimated prices.
+- **Full MCP + Ollama mode:** optional tool-assisted research using Agno, MCP
+  servers, and a local Ollama model.
+- **Live Google workflow:** selectable place and hotel matches, addresses,
+  coordinates, photos when available, and Routes API distance/duration.
+- **Live result summary:** selected places, hotel details, and clearly sourced
+  hotel/travel quotes.
+- **Weather lookup:** current conditions, forecasts, and packing suggestions.
+- **Portable exports:** Markdown, ICS calendar, and JSON for generated plans.
 
-> **Demo mode is an offline planning draft, not live availability.** It includes
-> curated inspiration for several destinations and a clearly labeled generic
-> fallback for other destinations. Prices, opening hours, distances, and weather
-> guidance are estimates. **Demo cannot provide exact places, fares, or hotel
-> prices.** Use Live places & routes for provider data, or Full mode for
-> tool-assisted research when configured.
+## Important data rules
 
-## Quick start — no keys needed
+> **Demo is not live data.** Its attractions, stay suggestions, transport, and
+> prices are illustrative estimates. It cannot provide exact places, fares, or
+> hotel prices.
+>
+> **Full MCP output is an unverified agent draft.** It is collapsed in the UI and
+> labeled in exports. Confirm every place, hotel, fare, and price with its provider.
+>
+> **Google Places and Google Routes have different capabilities.** Places can
+> supply selected place/hotel names and addresses. Routes supplies returned road
+> distance and driving duration, **not a taxi fare**. Exact hotel prices and taxi
+> fares require a booking/transport provider or an explicitly labeled user quote.
+> Missing values remain **unavailable** instead of being invented.
+
+Live Google and Open-Meteo requests require network access. The preview sandbox
+has previously blocked Google TLS connections; run the app on a network with
+Google API access if you see a TLS/network error.
+
+## Quick start
 
 ```bash
 cd mcp_ai_agents/ai_travel_planner_mcp_agent_team
@@ -40,150 +50,133 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Or run the launcher:
+Alternatively, run the launcher:
 
 ```bash
 ./run.sh
 ```
 
-Open **http://localhost:8501**. The app opens in **Demo (offline — no keys
-needed)** mode with a clean trip-details form; no sample itinerary is shown
-automatically. Enter your details and click **Create trip plan** to generate an
-offline draft. Enter both **From** and **To / destination** to keep the route
-context visible in the result and exports. Use the other two tabs for live
-places/routes, hotel quotes, and current weather.
+Open **http://localhost:8501**. Demo mode works without API keys, Ollama, MCP
+servers, or internet access. The app does not automatically generate a sample
+itinerary.
 
-## Full MCP + Ollama mode
+## Build a live place and route result
 
-Full mode keeps the original Agno + Ollama + MCP architecture and asks the agent
-for a more complete, source-aware trip briefing.
+1. Open **Live places & routes**.
+2. Enter your Google Maps API key in **Google Maps API key for live lookup**, or
+   set `GOOGLE_MAPS_API_KEY`. In Full mode, the sidebar key can also be used.
+3. Enter **From / pickup point** and a place name or address.
+4. Click **Search places**, choose the exact Google match, and click
+   **Load place & route**.
+5. Click **Add to route** for each selected place in visit order, then click
+   **Calculate route**.
 
-Prerequisites:
+The result shows the selected Google place name, address, coordinates, available
+photo/attribution, Google Maps link, and returned route distance, duration, and
+steps. The **Trip details → Live trip result** section collects the live places,
+hotel, and travel information.
 
-1. **Node.js/npx** for the Airbnb and travel-planner MCP servers.
-2. **Ollama** running with a model pulled:
+### Hotel details and price
 
-   ```bash
-   ollama serve
-   ollama pull llama3.1:8b
-   ```
+Expand **Hotel & exact nightly price**:
 
-   The model and optional host can be changed in the sidebar or with
-   `OLLAMA_MODEL` and `OLLAMA_HOST`.
-3. **Google Maps API key** from [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
-   Enter it in the sidebar or set `GOOGLE_MAPS_API_KEY`.
-4. Optional Google Search credentials: `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`.
+1. Search for a hotel, select the exact Google Places match, and load it.
+2. Enter the nightly amount and booking-page/source from your hotel provider.
 
-Select **Full MCP + Ollama** in the sidebar, enter the required settings, and
-click **Create trip plan**. The agent is instructed to use available
-tools, include sources for live facts, and leave exact values unavailable when a
-provider did not supply them. No OpenAI API key is required.
+Google Places can confirm the hotel name/address; it does not provide the exact
+nightly price. The price is stored as a traveler-entered provider quote.
 
-## Live Google places, exact routes, and quoted fares
+### Travel and activity prices
 
-Open the **Live places & routes** tab. Enter your own Google Maps API key (or set
-`GOOGLE_MAPS_API_KEY`), a full pickup address, and a place name or address. Click
-**Search places**, then choose the exact Google match from the displayed
-candidates. Click **Load place & route**.
+Expand **Optional provider prices** in the route builder to enter provider-confirmed
+amounts for selected places or individual travel legs. A quoted travel total is
+shown only when every leg has a quote. Google Routes distance/duration is never
+used as a fare.
 
-The result card shows the selected Google place name, address, coordinates,
-rating, opening hours when available, a place photo with attribution, and a
-Google Maps link. Photos are fetched by the server so the API key is not embedded
-in browser image URLs. The route card shows the road distance, duration, and
-turn-by-turn steps returned by Google Routes. Addresses and place IDs are sent as
-top-level Routes waypoint fields; coordinates use `location.latLng`.
+## Planner modes
 
-To build a multi-stop itinerary, click **Add to route** after each selected place.
-Add stops in visit order, optionally enter provider-confirmed prices in the
-collapsed price editor, and click **Calculate route**. Each leg uses the
-previous selected place's coordinates, avoiding another ambiguous text search.
-The live route and its values are included in the **Live places & routes** tab and
-Markdown/JSON downloads.
+### Demo — offline sample
 
-Under **Hotel & exact nightly price**, search Google Places for a hotel, choose
-the exact match, and load it. Enter the nightly amount and source from the hotel's
-booking provider. The hotel name/address comes from Google Places; the price is
-labeled as a traveler-entered provider quote, not a Google price.
+Demo needs no API keys, Ollama, MCP servers, or internet connection. Enter the
+trip details and click **Create trip plan** to generate an offline sample with
+Markdown/ICS/JSON downloads. Its estimates are not bookings or verified prices.
 
-The **Trip details → Live trip result** summarizes the From/To route, selected
-places to visit, hotel name and quoted nightly price, and travel cost for every
-leg. A travel total appears only when all legs have provider-confirmed quotes;
-otherwise it remains unavailable.
+### Full MCP + Ollama — optional agent research
 
-Enable **Places API (New)** and **Routes API** in Google Cloud. Place Photos uses
-the Places API. The optional map image uses **Maps Static API**; if it is not
-enabled, the place photo and Google Maps link still work. The Directions link
-opens the route in Google Maps.
+Full mode requires:
 
-**Fare and exact-price limitation:** Google Routes provides distance and duration,
-not a taxi quote. The live UI does **not** calculate or display a taxi estimate.
-Optionally enter the exact amount shown by your taxi app and its source; it is
-labeled as a user-supplied quote, not independently verified. Hotel, attraction,
-restaurant, and other prices must come from their provider or booking page. Blank
-price fields remain **unavailable** rather than being filled with invented amounts.
+- Node.js/npx for the configured Airbnb and travel-planner MCP servers.
+- Ollama running with a model, for example:
 
-## Current weather and trip forecast
+  ```bash
+  ollama serve
+  ollama pull llama3.1:8b
+  ```
 
-Open the **Weather** tab and click **Get weather**.
-Open-Meteo provides current conditions and daily forecasts **without an API key**.
-The report includes temperature, feels-like temperature, humidity, precipitation,
-wind, weather conditions, trip-day forecasts, and packing recommendations.
+- A Google Maps API key for Full mode and Maps-related tools, entered in the
+  sidebar, the Live tab, or through `GOOGLE_MAPS_API_KEY`.
+- Optional Google Search credentials: `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`.
 
-An internet connection is required. If the service is unreachable, the app shows
-the error and does not invent weather values. The matching **Weather** tab and
-Markdown/JSON exports include the report; forecasts outside the available window
-are labeled instead of being guessed.
+`OLLAMA_MODEL` and `OLLAMA_HOST` can override the model and host. Full-mode output
+is an agent draft, not a verified booking; check sources and provider availability
+before using it.
 
-**Exact-price note:** Demo itinerary amounts are estimates and are labeled as an
-offline sample. Exact hotel, attraction, restaurant, and taxi prices require live
-provider or booking data. The live workflow leaves missing prices unavailable and
-only displays a taxi amount when you enter a quote from a taxi app or driver.
+## Weather
 
-## Output tabs and downloads
+Open **Weather** and click **Get weather**. Open-Meteo does not require an API key,
+but the app needs internet access. The report can include current conditions,
+trip-day forecasts, and packing tips. If the service is unavailable, the app shows
+an error rather than inventing weather values. Forecasts outside the available
+window are labeled instead of guessed.
 
-The main page has three tabs:
+## Downloads
 
-1. **Trip details** — the From/To form, live trip result, compact itinerary, budget details, and downloads.
-2. **Live places & routes** — selected Google places/hotels, photos, route legs, and optional provider quotes.
-3. **Weather** — current conditions and trip-day forecast; packing tips are collapsed.
+Downloads are available for a generated trip plan. The buttons provide:
 
-Full-mode responses appear as the itinerary in **Trip details**. The complete
-response and all planning details remain available in the downloads.
+- `destination-trip-plan.md` — readable trip briefing.
+- `destination-calendar.ics` — calendar events for itinerary days.
+- `destination-trip-data.json` — structured trip data.
 
-Use the download buttons below the itinerary to save:
-
-- `destination-trip-plan.md` — a complete readable trip briefing.
-- `destination-calendar.ics` — one all-day calendar event per itinerary day.
-- `destination-trip-data.json` — structured data for other tools.
+When present, saved weather, Google place research, live routes, and hotel quote
+details are appended to the Markdown/JSON exports. Full-mode drafts include an
+unverified-draft notice.
 
 ## Project structure
 
 ```text
-├── app.py                 # Streamlit dashboard, UI, and Full-mode agent
-├── planner.py             # Demo planning, profiles, budgets, and exports
-├── maps_service.py        # Server-side Google Places, Photos, and Routes integration
-├── weather_service.py     # Key-free Open-Meteo current weather and forecasts
-├── requirements.txt       # Pinned compatible Python dependencies
-├── run.sh                 # One-command local launcher
-├── RUN.md                 # Detailed run and troubleshooting guide
-├── assets/trip_studio_hero.jpg # Compact header artwork
-└── .streamlit/config.toml # Server and visual theme
+├── app.py                  # Streamlit UI, planner modes, Maps/weather workflows, exports
+├── planner.py              # Demo profiles, INR budgets, Markdown/ICS/JSON exports
+├── maps_service.py         # Google Places, Photos, and Routes server integration
+├── weather_service.py      # Open-Meteo geocoding, current weather, and forecasts
+├── requirements.txt        # Python dependencies and compatible agent pins
+├── run.sh                  # One-command local launcher
+├── README.md               # Feature, setup, and data-source guide
+├── RUN.md                  # Operational run and troubleshooting guide
+├── assets/trip_studio_hero.jpg
+└── .streamlit/config.toml  # Server and visual configuration
 ```
+
+## Configuration and security
+
+- Enable **Places API (New)** and **Routes API** in Google Cloud. Place Photos uses
+  Places API; the optional map image uses **Maps Static API**.
+- Enter API keys directly in the app or configure environment variables. Do not
+  paste keys into chat or commit them to Git.
+- The server fetches place photos so API keys are not embedded in browser image
+  URLs.
 
 ## Troubleshooting
 
-- **`ModuleNotFoundError` or agent import errors:** create a fresh venv and
-  reinstall `requirements.txt`. The pinned `agno==2.2.11` and `mcp>=1.8,<2`
-  combination is intentional.
-- **Full mode cannot reach Ollama:** run `ollama serve` and pull the selected
-  model, or use Demo mode.
-- **Full mode MCP/npx errors:** check `node --version` and internet access; npx
-  downloads MCP packages on first use.
-- **Google Maps `HTTP network error` / TLS connection closed:** the preview
-  sandbox blocks outbound connections to `places.googleapis.com` and
-  `routes.googleapis.com`. This happens before Google validates the key or
-  billing. Run `./run.sh` on your computer or another host with Google API
-  access, then enter your key in the app and retry.
-- **Port already in use:** run `streamlit run app.py --server.port 8502`.
+- **Google TLS/network error:** the sandbox may block outbound Google connections.
+  Run locally or on another host with Google access; this error does not validate
+  the key or billing.
+- **Google HTTP error:** check the key, billing, and enabled Places/Routes APIs.
+- **Import errors:** recreate the virtual environment and reinstall
+  `requirements.txt`. The `agno==2.2.11` and `mcp>=1.8,<2` pins are intentional.
+- **Full mode cannot reach Ollama/MCP:** start Ollama, pull the model, and verify
+  Node.js/npx and internet access, or use Demo mode.
+- **Weather lookup error:** check internet access; Open-Meteo needs no key.
+- **Port already in use:** run
+  `streamlit run app.py --server.port 8502`.
 
-See [RUN.md](RUN.md) for the compact operational guide.
+See [RUN.md](RUN.md) for the operational quick reference.
