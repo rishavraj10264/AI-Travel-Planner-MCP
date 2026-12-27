@@ -1,133 +1,182 @@
-## 🌍 MCP Travel Planner Agent Team
+# ✈️ Trip Studio — MCP AI Travel Planner
 
-A sophisticated Streamlit-based AI travel planning application that creates extremely detailed, personalized travel itineraries using multiple MCP servers and Google Maps integration. The app uses Airbnb MCP for real accommodation data and a custom Google Maps MCP for precise distance calculations and location services.
+Trip Studio is a Streamlit travel planner with three tabs:
 
-## ✨ Features
+1. **Trip details** — trip inputs, generated plans, live results, and downloads.
+2. **Live places & routes** — Google Places, hotel matches, routes, and provider quotes.
+3. **Weather** — current conditions and trip-day forecasts from Open-Meteo.
 
-### 🤖 AI-Powered Travel Planning
-- **Extremely Detailed Itineraries**: Creates comprehensive day-by-day schedules with specific timing, addresses, and costs
-- **Distance Calculations**: Uses Google Maps MCP to calculate precise distances and travel times between all locations
-- **Real-Time Accommodation Data**: Integrates with Airbnb MCP for current pricing and availability
-- **Personalized Recommendations**: Customizes itineraries based on user preferences and budget constraints
+## What is included
 
-### 🏨 Airbnb MCP Integration
-- **Real accommodation listings** with current pricing and availability
-- **Property details** including amenities, guest reviews, and booking availability
-- **Budget-conscious recommendations** filtered by location and preferences
-- **Direct booking information** with real-time rates
+- **From / To trip form:** origin, destination, dates, days, travelers, INR budget,
+  pace, travel style, stay preference, and interests.
+- **Offline Demo mode:** a clearly labeled sample itinerary with estimated prices.
+- **Full MCP + Ollama mode:** optional tool-assisted research using Agno, MCP
+  servers, and a local Ollama model.
+- **Live Google workflow:** selectable place and hotel matches, addresses,
+  coordinates, photos when available, and Routes API distance/duration.
+- **Live result summary:** selected places, hotel details, and clearly sourced
+  hotel/travel quotes.
+- **Weather lookup:** current conditions, forecasts, and packing suggestions.
+- **Portable exports:** Markdown, ICS calendar, and JSON for generated plans.
 
-### 🗺️ Google Maps MCP Integration
-- **Precise distance calculations** between all locations in the itinerary
-- **Travel time estimates** for transportation planning
-- **Location services** for points of interest and navigation
-- **Address verification** for all recommended places
-- **Transportation optimization** with turn-by-turn guidance
+## Important data rules
 
-### 🔍 Google Search Integration
-- **Current weather forecasts** with detailed clothing recommendations
-- **Restaurant research** with specific addresses, price ranges, and reviews
-- **Attraction details** including opening hours, ticket prices, and best visiting times
-- **Local insights** and cultural information
-- **Practical travel tips** including currency exchange and safety information
+> **Demo is not live data.** Its attractions, stay suggestions, transport, and
+> prices are illustrative estimates. It cannot provide exact places, fares, or
+> hotel prices.
+>
+> **Full MCP output is an unverified agent draft.** It is collapsed in the UI and
+> labeled in exports. Confirm every place, hotel, fare, and price with its provider.
+>
+> **Google Places and Google Routes have different capabilities.** Places can
+> supply selected place/hotel names and addresses. Routes supplies returned road
+> distance and driving duration, **not a taxi fare**. Exact hotel prices and taxi
+> fares require a booking/transport provider or an explicitly labeled user quote.
+> Missing values remain **unavailable** instead of being invented.
 
-### 📅 Additional Features
-- **Calendar Export**: Download your itinerary as a .ics file for Google Calendar, Apple Calendar, or Outlook
-- **Comprehensive Cost Breakdown**: Detailed budget analysis for all trip components
-- **Buffer Time Planning**: Includes travel time and unexpected delays in scheduling
-- **Multiple Accommodation Options**: Provides 3 accommodation choices with distances from city center
+Live Google and Open-Meteo requests require network access. The preview sandbox
+has previously blocked Google TLS connections; run the app on a network with
+Google API access if you see a TLS/network error.
 
+## Quick start
 
-## Setup
+```bash
+cd mcp_ai_agents/ai_travel_planner_mcp_agent_team
 
-### Requirements
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-1. **API Keys** (Both Required):
-    - **OpenAI API Key**: Get your API key from [OpenAI Platform](https://platform.openai.com/api-keys)
-    - **Google Maps API Key**: Get your API key from [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+Alternatively, run the launcher:
 
-2. **Python 3.8+**: Ensure you have Python 3.8 or higher installed.
+```bash
+./run.sh
+```
 
-3. **MCP Servers**: The app automatically connects to:
-    - **Airbnb MCP Server**: Provides real Airbnb listings and pricing data
-    - **Custom Google Maps MCP**: Enables precise distance calculations and location services
+Open **http://localhost:8501**. Demo mode works without API keys, Ollama, MCP
+servers, or internet access. The app does not automatically generate a sample
+itinerary.
 
-### Installation
+## Build a live place and route result
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/Shubhamsaboo/awesome-llm-apps.git
-   cd awesome-llm-apps/mcp_ai_agents/ai_travel_planner_mcp_agent_team
-   ```
+1. Open **Live places & routes**.
+2. Enter your Google Maps API key in **Google Maps API key for live lookup**, or
+   set `GOOGLE_MAPS_API_KEY`. In Full mode, the sidebar key can also be used.
+3. Enter **From / pickup point** and a place name or address.
+4. Click **Search places**, choose the exact Google match, and click
+   **Load place & route**.
+5. Click **Add to route** for each selected place in visit order, then click
+   **Calculate route**.
 
-2. Install the required Python packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
+The result shows the selected Google place name, address, coordinates, available
+photo/attribution, Google Maps link, and returned route distance, duration, and
+steps. The **Trip details → Live trip result** section collects the live places,
+hotel, and travel information.
 
-### Running the App
+### Hotel details and price
 
-1. Start the Streamlit app:
-   ```bash
-   streamlit run app.py
-   ```
+Expand **Hotel & exact nightly price**:
 
-2. In the app interface:
-   - Enter your **OpenAI API key** in the sidebar
-   - Enter your **Google Maps API key** in the sidebar
-   - Specify your destination, trip duration, budget, and preferences
-   - Click "🎯 Generate Itinerary" to create your detailed travel plan
+1. Search for a hotel, select the exact Google Places match, and load it.
+2. Enter the nightly amount and booking-page/source from your hotel provider.
 
-3. **Optional**: Download your itinerary as a calendar file (.ics) for import into Google Calendar, Apple Calendar, or Outlook
+Google Places can confirm the hotel name/address; it does not provide the exact
+nightly price. The price is stored as a traveler-entered provider quote.
+
+### Travel and activity prices
+
+Expand **Optional provider prices** in the route builder to enter provider-confirmed
+amounts for selected places or individual travel legs. A quoted travel total is
+shown only when every leg has a quote. Google Routes distance/duration is never
+used as a fare.
+
+## Planner modes
+
+### Demo — offline sample
+
+Demo needs no API keys, Ollama, MCP servers, or internet connection. Enter the
+trip details and click **Create trip plan** to generate an offline sample with
+Markdown/ICS/JSON downloads. Its estimates are not bookings or verified prices.
+
+### Full MCP + Ollama — optional agent research
+
+Full mode requires:
+
+- Node.js/npx for the configured Airbnb and travel-planner MCP servers.
+- Ollama running with a model, for example:
+
+  ```bash
+  ollama serve
+  ollama pull llama3.1:8b
+  ```
+
+- A Google Maps API key for Full mode and Maps-related tools, entered in the
+  sidebar, the Live tab, or through `GOOGLE_MAPS_API_KEY`.
+- Optional Google Search credentials: `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`.
+
+`OLLAMA_MODEL` and `OLLAMA_HOST` can override the model and host. Full-mode output
+is an agent draft, not a verified booking; check sources and provider availability
+before using it.
+
+## Weather
+
+Open **Weather** and click **Get weather**. Open-Meteo does not require an API key,
+but the app needs internet access. The report can include current conditions,
+trip-day forecasts, and packing tips. If the service is unavailable, the app shows
+an error rather than inventing weather values. Forecasts outside the available
+window are labeled instead of guessed.
+
+## Downloads
+
+Downloads are available for a generated trip plan. The buttons provide:
+
+- `destination-trip-plan.md` — readable trip briefing.
+- `destination-calendar.ics` — calendar events for itinerary days.
+- `destination-trip-data.json` — structured trip data.
+
+When present, saved weather, Google place research, live routes, and hotel quote
+details are appended to the Markdown/JSON exports. Full-mode drafts include an
+unverified-draft notice.
+
+## Project structure
+
+```text
+├── app.py                  # Streamlit UI, planner modes, Maps/weather workflows, exports
+├── planner.py              # Demo profiles, INR budgets, Markdown/ICS/JSON exports
+├── maps_service.py         # Google Places, Photos, and Routes server integration
+├── weather_service.py      # Open-Meteo geocoding, current weather, and forecasts
+├── requirements.txt        # Python dependencies and compatible agent pins
+├── run.sh                  # One-command local launcher
+├── README.md               # Feature, setup, and data-source guide
+├── RUN.md                  # Operational run and troubleshooting guide
+├── assets/trip_studio_hero.jpg
+└── .streamlit/config.toml  # Server and visual configuration
+```
+
+## Configuration and security
+
+- Enable **Places API (New)** and **Routes API** in Google Cloud. Place Photos uses
+  Places API; the optional map image uses **Maps Static API**.
+- Enter API keys directly in the app or configure environment variables. Do not
+  paste keys into chat or commit them to Git.
+- The server fetches place photos so API keys are not embedded in browser image
+  URLs.
 
 ## Troubleshooting
 
-### Common Issues & Solutions
+- **Google TLS/network error:** the sandbox may block outbound Google connections.
+  Run locally or on another host with Google access; this error does not validate
+  the key or billing.
+- **Google HTTP error:** check the key, billing, and enabled Places/Routes APIs.
+- **Import errors:** recreate the virtual environment and reinstall
+  `requirements.txt`. The `agno==2.2.11` and `mcp>=1.8,<2` pins are intentional.
+- **Full mode cannot reach Ollama/MCP:** start Ollama, pull the model, and verify
+  Node.js/npx and internet access, or use Demo mode.
+- **Weather lookup error:** check internet access; Open-Meteo needs no key.
+- **Port already in use:** run
+  `streamlit run app.py --server.port 8502`.
 
-- **"Error: [error message]"**: Check your internet connection and API keys
-  - Verify both OpenAI and Google Maps API keys are entered correctly
-  - Try again in a few minutes - the MCP servers may be temporarily unavailable
-
-- **Missing distance information**: Google Maps MCP connection issue
-  - Check your Google Maps API key validity
-  - Ensure your API key has the necessary permissions for Maps API
-  - Try refreshing the page and entering the keys again
-
-- **Slow response times**: MCP servers can take time to respond
-  - The app has a 60-second timeout configured
-  - Wait for the process to complete - detailed itineraries take time to generate
-
-- **Network/Firewall issues**: Some corporate networks may block MCP connections
-  - Try from a different network
-  - Use a VPN if necessary
-  - The app will show connection errors if MCP servers are unreachable
-
-### API Key Issues
-
-- **OpenAI API Key**: Make sure you have credits in your OpenAI account and the key is valid
-- **Google Maps API Key**: Ensure the key has Maps API enabled and proper billing setup
-
-### Tool Status
-
-The app will show you which data sources were successfully used:
-- 🏨 **"Your travel itinerary is ready with Airbnb data!"** = Airbnb MCP connected successfully
-- 📝 **"Used general knowledge for accommodation suggestions"** = Airbnb MCP failed, using general knowledge as fallback
-
-**The app is designed to work reliably!** Even if MCP connections fail, it will generate comprehensive itineraries using available tools and information.
-
-## Project Structure
-
-```
-├── app.py              # Main Streamlit application with MCP integration
-├── requirements.txt    # Python dependencies
-└── README.md          # This documentation
-```
-
-## How It Works
-
-The AI Travel Planner Agent Team uses a sophisticated multi-step process to create extremely detailed travel itineraries:
-
-### 🤖 AI Agent Architecture
-- **GPT-4o Model**: Powers the intelligent travel planning with advanced reasoning capabilities
-- **Multi-MCP Integration**: Combines Airbnb and Google Maps MCP servers for real-time data
-- **Google Search Tools**: Provides current weather, reviews, and local insights
-- **Direct Response Generation**: Creates complete itineraries without asking clarifying questions
+See [RUN.md](RUN.md) for the operational quick reference.

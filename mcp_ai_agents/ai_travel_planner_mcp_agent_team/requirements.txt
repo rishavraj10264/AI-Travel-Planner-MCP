@@ -1,5 +1,15 @@
 streamlit
-agno>=2.2.11
+# Pinned: agno 3.x removed MultiMCPTools / agno.tools.googlesearch,
+# so the original unbounded `agno>=2.2.11` no longer installs a working app.
+agno==2.2.11
+# agno 2.2.x needs mcp 1.x (mcp 2.x breaks its MCP imports)
+mcp>=1.8,<2
+# Required by agno.models.ollama / agno.tools.googlesearch (were missing)
+openai
+googlesearch-python
+pycountry
 ollama
 icalendar
 google-search-results
+# Server-side Google Places / Routes / Place Photos integration
+requests>=2.31
